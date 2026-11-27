@@ -3,38 +3,73 @@
 const { useState: uS2, useMemo: uM2, useEffect: uE2 } = React;
 
 // ---------- Deployment branding ----------
-// `BRANDING_VARIANT` selects the per-deployment identity. "terrainatlas" is the
-// generic default (samples.terrainatlas.com); "aimed-lab" names the maintainer
-// for the academic mirror at seas.aimed-lab.org. New variants are a single
-// object literal; no other code change is needed.
+// `BRANDING_VARIANT` selects the per-deployment identity. Both variants are
+// AIMED Lab-branded (no personal names in-app); they differ only in the
+// deployment URL and demo-user email. New variants are a single object
+// literal below; no other code change is needed.
 const BRANDING_VARIANT = "terrainatlas";
+
+const LAB_URL = "https://aimed-lab.org";
 
 const BRANDING = ({
   "terrainatlas": {
-    labName:        "SEAS Project",
-    labTagline:     "Statistical Enrichment Analysis of Samples",
-    reportAuthor:   "SEAS Project",
+    labName:        "AIMED Lab",
+    labUrl:         LAB_URL,
+    deploymentHost: "samples.terrainatlas.com",
+    reportAuthor:   "AIMED Lab",
     userName:       "SEAS User",
-    userEmail:      "user@terrainatlas.local",
+    userEmail:      "user@terrainatlas.com",
     userInitials:   "SU",
-    aboutSubtitle:  "A general-purpose tool to annotate metadata neighborhoods of biological samples.",
-    methodsRef:     "SEAS 2.0 (SEAS Project, 2026)",
-    footer:         "SEAS 2.0 · Statistical Enrichment Analysis of Samples · © 2026",
+    aboutSubtitle:  "A general-purpose tool from the AIMED Lab to annotate metadata neighborhoods of biological samples.",
+    methodsRef:     "SEAS 2.0 (AIMED Lab, 2026)",
+    footer:         "SEAS 2.0 · AIMED Lab · © 2026",
   },
   "aimed-lab": {
-    labName:        "Jake Y. Chen, PhD",
-    labTagline:     "AI.MED lab · University of Alabama at Birmingham",
-    reportAuthor:   "Jake Y. Chen, PhD",
-    userName:       "Jake Y. Chen",
-    userEmail:      "jakechen@uab.edu",
-    userInitials:   "JC",
-    aboutSubtitle:  "A tool by Jake Y. Chen, PhD to annotate metadata neighborhoods of biological samples.",
-    methodsRef:     "SEAS 2.0 (Chen JY, 2026)",
-    footer:         "SEAS 2.0 · Jake Y. Chen, PhD · © 2026",
+    labName:        "AIMED Lab",
+    labUrl:         LAB_URL,
+    deploymentHost: "seas.aimed-lab.org",
+    reportAuthor:   "AIMED Lab",
+    userName:       "SEAS User",
+    userEmail:      "user@aimed-lab.org",
+    userInitials:   "SU",
+    aboutSubtitle:  "A general-purpose tool from the AIMED Lab to annotate metadata neighborhoods of biological samples.",
+    methodsRef:     "SEAS 2.0 (AIMED Lab, 2026)",
+    footer:         "SEAS 2.0 · AIMED Lab · © 2026",
   },
 })[BRANDING_VARIANT];
 
-Object.assign(window, { BRANDING, BRANDING_VARIANT });
+// ---------- Release notes ----------
+// Newest first. Add an entry on every user-visible change; bump the version
+// in the first entry and keep CHANGELOG.md in sync.
+const RELEASES = [
+  { v: "2.0.0-beta.17", d: "2026-11-27", notes: [
+    "Replace personal attribution with AIMED Lab branding (sidebar, breadcrumb, footer, About, report byline).",
+    "Add aimed-lab.org links throughout About and FAQ Reference.",
+    "Add in-app Release notes section (this one) so users see what changed per version.",
+  ]},
+  { v: "2.0.0-beta.16", d: "2026-11-27", notes: [
+    "Introduce BRANDING_VARIANT config at the top of app.jsx to swap per-deployment identity in one line.",
+    "About screen: promote the 2021 publication, add a Statistical methods table, a seven-step How-to-use walkthrough, and a Resources card.",
+    "Overview subheadline rewritten with explicit test names and BH q-values.",
+    "Fix outdated source URL (aimed-uab → aimed-lab/SEAS).",
+  ]},
+  { v: "2.0.0-beta.15", d: "2026-04-22", notes: [
+    "Light/dark theme with pre-paint init script to prevent light-flash on reload.",
+    "Button backgrounds migrated to CSS variables so they flip cleanly in dark mode.",
+    "FAQ overhaul: ~20 Q&A across Concepts, Workflow, Statistics, AI, Limitations, Reference.",
+    "SVG plot axes, grids, and legends readable in both themes.",
+  ]},
+  { v: "2.0.0-beta.14", d: "2026-04-21", notes: [
+    "Initial deployment: SEAS 2.0.html shell + src/*.jsx modules + index.html redirect.",
+    "Eight workflow screens (Overview … Final Report) plus FAQ and About.",
+    "AI Copilot panel with agent plan, MCP picker, and canned demo conversation.",
+    "Seeded TCGA GBM demo dataset (434 samples, 21 clinotypes) + SVG plots.",
+  ]},
+];
+const CURRENT_VERSION = RELEASES[0].v;
+const CURRENT_RELEASE_DATE = RELEASES[0].d;
+
+Object.assign(window, { BRANDING, BRANDING_VARIANT, RELEASES, CURRENT_VERSION, CURRENT_RELEASE_DATE });
 
 const workflowNav = [
   { group: "Input", items: [
@@ -503,6 +538,7 @@ const faqSections = [
             <p>Nguyen TM, Bharti S, Yue Z, Willey CD, Chen JY. <em>Statistical Enrichment Analysis of Samples: A General-Purpose Tool to Annotate Metadata Neighborhoods of Biological Samples.</em> Front. Big Data 4:725276 (2021). doi:10.3389/fdata.2021.725276</p>
             <ul style={{margin:"6px 0 0 18px", padding:0}}>
               <li>Paper: <a href="https://www.frontiersin.org/journals/big-data/articles/10.3389/fdata.2021.725276/full" target="_blank" rel="noreferrer" style={{color:"var(--teal-ink)"}}>frontiersin.org/…/fdata.2021.725276</a></li>
+              <li>Lab: <a href="https://aimed-lab.org" target="_blank" rel="noreferrer" style={{color:"var(--teal-ink)"}}>aimed-lab.org</a></li>
               <li>Original Shiny app: <a href="https://aimed-lab.shinyapps.io/SEAS/" target="_blank" rel="noreferrer" style={{color:"var(--teal-ink)"}}>aimed-lab.shinyapps.io/SEAS</a></li>
               <li>Source: <a href="https://github.com/aimed-lab/SEAS" target="_blank" rel="noreferrer" style={{color:"var(--teal-ink)"}}>github.com/aimed-lab/SEAS</a></li>
             </ul>
@@ -585,9 +621,12 @@ const AboutScreen = ({ onBack })=>{
           <strong>SEAS</strong> (Statistical Enrichment Analysis of Samples) is a general-purpose tool for annotating the <em>metadata neighborhood</em> of biological samples. Given a 2D embedding (UMAP / t-SNE) and a table of per-sample clinotypes, SEAS identifies which clinical, molecular, or radiomic features are statistically over-represented in a user-defined cohort versus the background population. SEAS 2.0 preserves the statistical engine of the 2021 paper; results from the original Shiny app are reproducible. The rewrite adds a modern web UI, an AI Copilot with agentic tool-calling (<span className="mono">seas.cohort.*</span>, <span className="mono">seas.enrich.*</span>, <span className="mono">seas.survival</span>, <span className="mono">seas.report.*</span>), and MCP-based data connectors (TCGA, cBioPortal, REDCap, FHIR, S3, GDC).
         </p>
         <div style={{display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:12, marginTop:14}}>
-          <Stat label="Version" value="2.0.0-beta.16"/>
-          <Stat label="Release" value="Nov 2026"/>
+          <Stat label="Version" value={CURRENT_VERSION}/>
+          <Stat label="Release" value={CURRENT_RELEASE_DATE}/>
           <Stat label="License" value="MIT"/>
+        </div>
+        <div style={{marginTop:12, fontSize:12.5, color:"var(--ink-3)"}}>
+          Maintained by the <a href={BRANDING.labUrl} target="_blank" rel="noreferrer" style={{color:"var(--teal-ink)"}}>{BRANDING.labName}</a> · deployed at <span className="mono">{BRANDING.deploymentHost}</span>
         </div>
       </div>
 
@@ -677,11 +716,40 @@ const AboutScreen = ({ onBack })=>{
       <div className="card" style={{marginTop:16}}>
         <div className="card-head">
           <div>
+            <div className="card-title">Release notes</div>
+            <div className="card-sub">Newest first · the current version is shown in the summary above.</div>
+          </div>
+        </div>
+        <div style={{padding:"4px 18px 18px"}}>
+          <ol style={{margin:0, padding:0, listStyle:"none", display:"flex", flexDirection:"column"}}>
+            {RELEASES.map((r,i)=>(
+              <li key={r.v} style={{display:"grid", gridTemplateColumns:"120px 1fr", gap:16, padding:"14px 0", borderTop: i?"1px solid var(--line-2)":"none"}}>
+                <div>
+                  <div className="mono" style={{fontSize:13, fontWeight:600, color:"var(--ink)"}}>{r.v}</div>
+                  <div style={{fontSize:11.5, color:"var(--ink-3)", marginTop:2}}>{r.d}</div>
+                  {i===0 && <span className="chip ok" style={{marginTop:6, fontSize:10.5}}>current</span>}
+                </div>
+                <ul style={{margin:0, padding:"0 0 0 16px", display:"flex", flexDirection:"column", gap:4, fontSize:12.5, lineHeight:1.55, color:"var(--ink-2)"}}>
+                  {r.notes.map((n,j)=>(<li key={j}>{n}</li>))}
+                </ul>
+              </li>
+            ))}
+          </ol>
+          <div style={{marginTop:12, fontSize:11.5, color:"var(--ink-3)"}}>
+            Full history is tracked in <span className="mono">CHANGELOG.md</span> alongside the source.
+          </div>
+        </div>
+      </div>
+
+      <div className="card" style={{marginTop:16}}>
+        <div className="card-head">
+          <div>
             <div className="card-title">Resources</div>
             <div className="card-sub">Hosted instances, documentation, and source.</div>
           </div>
         </div>
         <div style={{padding:"4px 18px 18px", fontSize:12.5, lineHeight:1.8, color:"var(--ink-2)"}}>
+          <div>Lab: <a href={BRANDING.labUrl} target="_blank" rel="noreferrer" style={{color:"var(--teal-ink)"}}>{BRANDING.labUrl.replace(/^https?:\/\//,"")}</a></div>
           <div>Hosted v1 (R/Shiny): <a href="https://aimed-lab.shinyapps.io/SEAS/" target="_blank" rel="noreferrer" style={{color:"var(--teal-ink)"}}>aimed-lab.shinyapps.io/SEAS</a></div>
           <div>Documentation / tutorial: <a href="https://aimed-uab.github.io/SEAS/" target="_blank" rel="noreferrer" style={{color:"var(--teal-ink)"}}>aimed-uab.github.io/SEAS</a></div>
           <div>Source: <a href="https://github.com/aimed-lab/SEAS" target="_blank" rel="noreferrer" style={{color:"var(--teal-ink)"}}>github.com/aimed-lab/SEAS</a></div>

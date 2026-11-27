@@ -2,6 +2,31 @@
 
 All notable changes to SEAS 2.0 are recorded here. Dates are in `YYYY-MM-DD`.
 
+The current version is also displayed in the in-app **About → Release notes** section; keep that `RELEASES` array in `src/app.jsx` in sync with the entries below.
+
+## [2.0.0-beta.17] — 2026-11-27
+
+### Changed
+- Replace personal attribution with **AIMED Lab** branding throughout the v2 UI (sidebar lab label, breadcrumb, footer, About subtitle, demo report byline, Methods reference). The 2021 paper citations (Nguyen et al.) are preserved intact — academic attribution is not branding.
+- Both `BRANDING` variants (`terrainatlas`, `aimed-lab`) now use `"AIMED Lab"` as `labName`; they differ only in deployment host and demo user email.
+
+### Added
+- `labUrl` and `deploymentHost` fields on each `BRANDING` variant; both link out to [aimed-lab.org](https://aimed-lab.org) from the About screen.
+- **About → Release notes** card driven by a `RELEASES` array at the top of `src/app.jsx`. Newest first; the current entry gets a *current* chip.
+- About summary now shows "Maintained by AIMED Lab · deployed at `<host>`" under the version/release/license stats.
+
+## [2.0.0-beta.16] — 2026-11-27
+
+### Added
+- `BRANDING_VARIANT` config at the top of `src/app.jsx` to swap per-deployment identity in one line. Variants: `"terrainatlas"` (default) and `"aimed-lab"`.
+- About screen expanded: promoted Publication card, Statistical methods table (clinotype type → test → notes), seven-step *How to use SEAS* walkthrough, and Resources card.
+
+### Changed
+- Overview subheadline rewritten with explicit test names (hypergeometric / Fisher's exact, KS, Wilcoxon, log-rank) and BH-adjusted *q*.
+
+### Fixed
+- Source URL in FAQ Reference section: `aimed-uab/SEAS` → `aimed-lab/SEAS`.
+
 ## [2.0.0-beta.15] — 2026-04-22
 
 ### Added
