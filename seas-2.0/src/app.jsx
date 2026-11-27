@@ -41,25 +41,29 @@ const BRANDING = ({
 // ---------- Release notes ----------
 // Newest first. Add an entry on every user-visible change; bump the version
 // in the first entry and keep CHANGELOG.md in sync.
+// Versioning convention: 2.0.PATCH (MAJOR.MINOR.PATCH). PATCH increments
+// with each user-visible release; MINOR for feature-complete milestones;
+// MAJOR for breaking changes. "beta.N" suffixes are no longer used.
 const RELEASES = [
-  { v: "2.0.0-beta.17", d: "2026-11-27", notes: [
+  { v: "2.0.17", d: "2026-11-27", notes: [
+    "Adopt 2.0.PATCH versioning convention (previously 2.0.0-beta.PATCH); older entries renumbered to match.",
     "Replace personal attribution with AIMED Lab branding (sidebar, breadcrumb, footer, About, report byline).",
     "Add aimed-lab.org links throughout About and FAQ Reference.",
-    "Add in-app Release notes section (this one) so users see what changed per version.",
+    "Add in-app Release notes section so users see what changed per version.",
   ]},
-  { v: "2.0.0-beta.16", d: "2026-11-27", notes: [
+  { v: "2.0.16", d: "2026-11-27", notes: [
     "Introduce BRANDING_VARIANT config at the top of app.jsx to swap per-deployment identity in one line.",
     "About screen: promote the 2021 publication, add a Statistical methods table, a seven-step How-to-use walkthrough, and a Resources card.",
     "Overview subheadline rewritten with explicit test names and BH q-values.",
     "Fix outdated source URL (aimed-uab → aimed-lab/SEAS).",
   ]},
-  { v: "2.0.0-beta.15", d: "2026-04-22", notes: [
+  { v: "2.0.15", d: "2026-04-22", notes: [
     "Light/dark theme with pre-paint init script to prevent light-flash on reload.",
     "Button backgrounds migrated to CSS variables so they flip cleanly in dark mode.",
     "FAQ overhaul: ~20 Q&A across Concepts, Workflow, Statistics, AI, Limitations, Reference.",
     "SVG plot axes, grids, and legends readable in both themes.",
   ]},
-  { v: "2.0.0-beta.14", d: "2026-04-21", notes: [
+  { v: "2.0.14", d: "2026-04-21", notes: [
     "Initial deployment: SEAS 2.0.html shell + src/*.jsx modules + index.html redirect.",
     "Eight workflow screens (Overview … Final Report) plus FAQ and About.",
     "AI Copilot panel with agent plan, MCP picker, and canned demo conversation.",

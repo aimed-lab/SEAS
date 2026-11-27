@@ -2,11 +2,14 @@
 
 All notable changes to SEAS 2.0 are recorded here. Dates are in `YYYY-MM-DD`.
 
+**Versioning**: `2.0.PATCH` (MAJOR.MINOR.PATCH). `PATCH` increments with each user-visible release; `MINOR` for feature-complete milestones; `MAJOR` for breaking changes. The earlier `2.0.0-beta.N` suffix was dropped in 2.0.17 and prior entries were renumbered to match (beta.N → 2.0.N).
+
 The current version is also displayed in the in-app **About → Release notes** section; keep that `RELEASES` array in `src/app.jsx` in sync with the entries below.
 
-## [2.0.0-beta.17] — 2026-11-27
+## [2.0.17] — 2026-11-27
 
 ### Changed
+- Adopt `2.0.PATCH` versioning convention. Prior entries (`2.0.0-beta.14` through `2.0.0-beta.17`) renumbered to `2.0.14` … `2.0.17` for consistency.
 - Replace personal attribution with **AIMED Lab** branding throughout the v2 UI (sidebar lab label, breadcrumb, footer, About subtitle, demo report byline, Methods reference). The 2021 paper citations (Nguyen et al.) are preserved intact — academic attribution is not branding.
 - Both `BRANDING` variants (`terrainatlas`, `aimed-lab`) now use `"AIMED Lab"` as `labName`; they differ only in deployment host and demo user email.
 
@@ -15,7 +18,7 @@ The current version is also displayed in the in-app **About → Release notes** 
 - **About → Release notes** card driven by a `RELEASES` array at the top of `src/app.jsx`. Newest first; the current entry gets a *current* chip.
 - About summary now shows "Maintained by AIMED Lab · deployed at `<host>`" under the version/release/license stats.
 
-## [2.0.0-beta.16] — 2026-11-27
+## [2.0.16] — 2026-11-27
 
 ### Added
 - `BRANDING_VARIANT` config at the top of `src/app.jsx` to swap per-deployment identity in one line. Variants: `"terrainatlas"` (default) and `"aimed-lab"`.
@@ -27,7 +30,7 @@ The current version is also displayed in the in-app **About → Release notes** 
 ### Fixed
 - Source URL in FAQ Reference section: `aimed-uab/SEAS` → `aimed-lab/SEAS`.
 
-## [2.0.0-beta.15] — 2026-04-22
+## [2.0.15] — 2026-04-22
 
 ### Added
 - **Light/dark theme** with a sun/moon toggle in the top-right bar. Persists to `localStorage` (`seas-theme`) and respects `prefers-color-scheme` on first load. Pre-paint theme init script in the HTML shell prevents a light-flash on reload.
