@@ -2,6 +2,40 @@
 
 const { useState: uS2, useMemo: uM2, useEffect: uE2 } = React;
 
+// ---------- Deployment branding ----------
+// `BRANDING_VARIANT` selects the per-deployment identity. "terrainatlas" is the
+// generic default (samples.terrainatlas.com); "aimed-lab" names the maintainer
+// for the academic mirror at seas.aimed-lab.org. New variants are a single
+// object literal; no other code change is needed.
+const BRANDING_VARIANT = "terrainatlas";
+
+const BRANDING = ({
+  "terrainatlas": {
+    labName:        "SEAS Project",
+    labTagline:     "Statistical Enrichment Analysis of Samples",
+    reportAuthor:   "SEAS Project",
+    userName:       "SEAS User",
+    userEmail:      "user@terrainatlas.local",
+    userInitials:   "SU",
+    aboutSubtitle:  "A general-purpose tool to annotate metadata neighborhoods of biological samples.",
+    methodsRef:     "SEAS 2.0 (SEAS Project, 2026)",
+    footer:         "SEAS 2.0 · Statistical Enrichment Analysis of Samples · © 2026",
+  },
+  "aimed-lab": {
+    labName:        "Jake Y. Chen, PhD",
+    labTagline:     "AI.MED lab · University of Alabama at Birmingham",
+    reportAuthor:   "Jake Y. Chen, PhD",
+    userName:       "Jake Y. Chen",
+    userEmail:      "jakechen@uab.edu",
+    userInitials:   "JC",
+    aboutSubtitle:  "A tool by Jake Y. Chen, PhD to annotate metadata neighborhoods of biological samples.",
+    methodsRef:     "SEAS 2.0 (Chen JY, 2026)",
+    footer:         "SEAS 2.0 · Jake Y. Chen, PhD · © 2026",
+  },
+})[BRANDING_VARIANT];
+
+Object.assign(window, { BRANDING, BRANDING_VARIANT });
+
 const workflowNav = [
   { group: "Input", items: [
     { id: "overview", label: "Overview", icon: "grid" },
@@ -47,7 +81,7 @@ const Sidebar = ({ screen, onNav, collapsed, onToggle }) => (
       {!collapsed && (<>
         <div style={{lineHeight:1.1, flex:1}}>
           <div style={{fontWeight:700, letterSpacing:"-.01em"}}>SEAS <span className="mono" style={{fontSize:11, color:"var(--ink-3)", fontWeight:500}}>2.0</span></div>
-          <div style={{fontSize:11, color:"var(--ink-3)"}}>Jake Y. Chen, PhD</div>
+          <div style={{fontSize:11, color:"var(--ink-3)"}}>{BRANDING.labName}</div>
         </div>
       </>)}
       <button className="btn sm ghost" onClick={onToggle} style={{padding:"4px 6px"}}>
@@ -128,7 +162,7 @@ const Topbar = ({ onToggleChat, chatOpen, screen, theme, onToggleTheme, onOpenMe
       borderBottom:"1px solid var(--line)", display:"flex", alignItems:"center", gap:12, padding:"10px 20px"
     }}>
       <div style={{display:"flex", alignItems:"center", gap:8, fontSize:12.5, color:"var(--ink-3)"}}>
-        <Icon name="folder" size={13}/> Jake Y. Chen, PhD
+        <Icon name="folder" size={13}/> {BRANDING.labName}
         <span>/</span>
         <span style={{color:"var(--ink)"}}>GBM case-study</span>
         <span>/</span>
@@ -470,7 +504,7 @@ const faqSections = [
             <ul style={{margin:"6px 0 0 18px", padding:0}}>
               <li>Paper: <a href="https://www.frontiersin.org/journals/big-data/articles/10.3389/fdata.2021.725276/full" target="_blank" rel="noreferrer" style={{color:"var(--teal-ink)"}}>frontiersin.org/…/fdata.2021.725276</a></li>
               <li>Original Shiny app: <a href="https://aimed-lab.shinyapps.io/SEAS/" target="_blank" rel="noreferrer" style={{color:"var(--teal-ink)"}}>aimed-lab.shinyapps.io/SEAS</a></li>
-              <li>Source: <a href="https://github.com/aimed-uab/SEAS" target="_blank" rel="noreferrer" style={{color:"var(--teal-ink)"}}>github.com/aimed-uab/SEAS</a></li>
+              <li>Source: <a href="https://github.com/aimed-lab/SEAS" target="_blank" rel="noreferrer" style={{color:"var(--teal-ink)"}}>github.com/aimed-lab/SEAS</a></li>
             </ul>
           </>
         ),
@@ -478,7 +512,7 @@ const faqSections = [
       {
         q: "How should I cite SEAS 2.0?",
         a: (
-          <p>Cite the 2021 paper for the method. The 2.0 rewrite preserves the method; if you want to reference the rewrite specifically, cite the 2021 paper and note "SEAS 2.0 (Chen JY, 2026)" in Methods.</p>
+          <p>Cite the 2021 paper for the method. The 2.0 rewrite preserves the method; if you want to reference the rewrite specifically, cite the 2021 paper and note "{BRANDING.methodsRef}" in Methods.</p>
         ),
       },
     ],
@@ -527,14 +561,32 @@ const AboutScreen = ({ onBack })=>{
   doi     = {10.3389/fdata.2021.725276},
   url     = {https://www.frontiersin.org/articles/10.3389/fdata.2021.725276/full}
 }`;
+  const tests = [
+    { type: "Discrete (categorical)",      test: "Hypergeometric / Fisher's exact", notes: "Two-sided by default; one-sided available for directional hypotheses." },
+    { type: "Continuous (numeric)",        test: "Kolmogorov–Smirnov · Wilcoxon rank-sum", notes: "Non-parametric; no distributional assumption on the clinotype." },
+    { type: "Time-to-event (survival)",    test: "Log-rank (Kaplan–Meier)", notes: "Cohort vs. background; proportional-hazards not required." },
+    { type: "Multiple testing",            test: "Benjamini–Hochberg (default) · Bonferroni", notes: "Reported as adjusted p (q-value) alongside raw p." },
+  ];
+  const steps = [
+    { n: "1", h: "Data input",           body: "Upload a clinotype table (TSV/CSV; first column = sample ID) and an optional 2D embedding (sample_id, x, y). If the embedding is absent, compute UMAP or t-SNE in-app." },
+    { n: "2", h: "Clinotype relations",  body: "SEAS auto-detects per-column data type and renders grouped bar plots (discrete pairs) and scatter + linear fit (continuous pairs) for exploratory QC before any cohort is defined." },
+    { n: "3", h: "Cohort selection",     body: "Define the cohort of interest in the embedding view by box selection, k-nearest-neighbor (pivot sample + radius), or paste-a-list of sample IDs." },
+    { n: "4", h: "Discrete enrichment",  body: "Per-feature table: # in cohort / # in population, fold change, raw p (hypergeometric / Fisher), BH-adjusted q, and a volcano plot." },
+    { n: "5", h: "Continuous enrichment",body: "Per-feature KDE and box plots comparing cohort vs. background; KS and Wilcoxon statistics with BH-adjusted q." },
+    { n: "6", h: "Survival",             body: "Kaplan–Meier curves for cohort vs. rest, median survival, hazard ratio (if Cox is fitted), and log-rank p." },
+    { n: "7", h: "Final report",         body: "Exportable methods + results summary (Markdown / PDF). The AI Copilot drafts the Methods paragraph using the actual parameter values of your run." },
+  ];
   return (
     <div style={{padding:"28px 28px 48px", maxWidth:920, margin:"0 auto"}}>
-      <PageHeader step={1} totalSteps={1} title="About SEAS" subtitle="A tool by Jake Y. Chen, PhD to annotate metadata neighborhoods of biological samples." onBack={onBack}/>
+      <PageHeader step={1} totalSteps={1} title="About SEAS" subtitle={BRANDING.aboutSubtitle} onBack={onBack}/>
+
       <div className="card" style={{marginTop:18, padding:22}}>
-        <p style={{fontSize:13.5, lineHeight:1.6, color:"var(--ink-2)"}}>SEAS 2.0 is a rewrite of the original SEAS Shiny app in a modern web stack with an AI Copilot, MCP-based data connectors, and agentic execution. The core statistics — Fisher's, KS, log-rank, Cox — remain identical, so results from v1.1 are reproducible.</p>
+        <p style={{fontSize:13.5, lineHeight:1.6, color:"var(--ink-2)"}}>
+          <strong>SEAS</strong> (Statistical Enrichment Analysis of Samples) is a general-purpose tool for annotating the <em>metadata neighborhood</em> of biological samples. Given a 2D embedding (UMAP / t-SNE) and a table of per-sample clinotypes, SEAS identifies which clinical, molecular, or radiomic features are statistically over-represented in a user-defined cohort versus the background population. SEAS 2.0 preserves the statistical engine of the 2021 paper; results from the original Shiny app are reproducible. The rewrite adds a modern web UI, an AI Copilot with agentic tool-calling (<span className="mono">seas.cohort.*</span>, <span className="mono">seas.enrich.*</span>, <span className="mono">seas.survival</span>, <span className="mono">seas.report.*</span>), and MCP-based data connectors (TCGA, cBioPortal, REDCap, FHIR, S3, GDC).
+        </p>
         <div style={{display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:12, marginTop:14}}>
-          <Stat label="Version" value="2.0.0-beta.14"/>
-          <Stat label="Release" value="Apr 2026"/>
+          <Stat label="Version" value="2.0.0-beta.16"/>
+          <Stat label="Release" value="Nov 2026"/>
           <Stat label="License" value="MIT"/>
         </div>
       </div>
@@ -542,15 +594,14 @@ const AboutScreen = ({ onBack })=>{
       <div className="card" style={{marginTop:16}}>
         <div className="card-head">
           <div>
-            <div className="card-title">How to cite SEAS</div>
-            <div className="card-sub">Please cite the 2021 Frontiers in Big Data paper in any work that uses SEAS.</div>
+            <div className="card-title">Publication</div>
+            <div className="card-sub">Cite the 2021 Frontiers in Big Data paper in any work that uses SEAS.</div>
           </div>
         </div>
         <div style={{padding:"14px 18px"}}>
           <div style={{fontSize:13.5, lineHeight:1.6, color:"var(--ink)", padding:"12px 14px", border:"1px solid var(--line)", borderRadius:8, background:"var(--surface-2)"}}>
             Nguyen TM, Bharti S, Yue Z, Willey CD and Chen JY (2021) <em>Statistical Enrichment Analysis of Samples: A General-Purpose Tool to Annotate Metadata Neighborhoods of Biological Samples.</em> Front. Big Data 4:725276. <span className="mono">doi: 10.3389/fdata.2021.725276</span>
           </div>
-
           <div style={{display:"flex", gap:8, marginTop:12, flexWrap:"wrap"}}>
             <a href="https://www.frontiersin.org/journals/big-data/articles/10.3389/fdata.2021.725276/full" target="_blank" rel="noreferrer" className="btn sm">
               <Icon name="link" size={13}/> Open in Frontiers
@@ -565,17 +616,76 @@ const AboutScreen = ({ onBack })=>{
               <Icon name="copy" size={13}/> Copy BibTeX
             </button>
           </div>
-
           <details style={{marginTop:12}}>
             <summary style={{fontSize:12.5, color:"var(--ink-3)", cursor:"pointer"}}>Show BibTeX</summary>
             <pre className="mono" style={{fontSize:11.5, lineHeight:1.55, background:"var(--surface-2)", border:"1px solid var(--line)", borderRadius:8, padding:12, marginTop:8, overflow:"auto", color:"var(--ink-2)"}}>{bibtex}</pre>
           </details>
-
-          <div style={{marginTop:14, fontSize:12, color:"var(--ink-3)"}}>
-            Original Shiny app: <a href="https://aimed-lab.shinyapps.io/SEAS/" target="_blank" rel="noreferrer" style={{color:"var(--teal-ink)"}}>aimed-lab.shinyapps.io/SEAS</a>
-            {" · "}
-            Source: <a href="https://github.com/aimed-uab/SEAS" target="_blank" rel="noreferrer" style={{color:"var(--teal-ink)"}}>github.com/aimed-uab/SEAS</a>
+          <div style={{marginTop:14, fontSize:12, color:"var(--ink-3)", lineHeight:1.6}}>
+            <strong>Referencing the 2.0 rewrite:</strong> cite the 2021 paper for the method, and in Methods note "{BRANDING.methodsRef}" for implementation provenance.
           </div>
+        </div>
+      </div>
+
+      <div className="card" style={{marginTop:16}}>
+        <div className="card-head">
+          <div>
+            <div className="card-title">Statistical methods</div>
+            <div className="card-sub">Tests applied per clinotype type, with multiple-testing correction.</div>
+          </div>
+        </div>
+        <div style={{padding:"4px 0 0"}}>
+          <table className="data">
+            <thead><tr><th>Clinotype</th><th>Test</th><th>Notes</th></tr></thead>
+            <tbody>
+              {tests.map((t,i)=>(
+                <tr key={i}>
+                  <td><strong>{t.type}</strong></td>
+                  <td className="mono" style={{fontSize:12.5}}>{t.test}</td>
+                  <td style={{color:"var(--ink-3)"}}>{t.notes}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div className="card" style={{marginTop:16}}>
+        <div className="card-head">
+          <div>
+            <div className="card-title">How to use SEAS</div>
+            <div className="card-sub">The seven-step workflow — follow in order; all steps map to a sidebar screen.</div>
+          </div>
+        </div>
+        <div style={{padding:"4px 18px 18px"}}>
+          <ol style={{margin:0, padding:0, listStyle:"none", display:"flex", flexDirection:"column", gap:10}}>
+            {steps.map((s,i)=>(
+              <li key={i} style={{display:"flex", gap:12, padding:"10px 0", borderTop: i?"1px solid var(--line-2)":"none"}}>
+                <div style={{flexShrink:0, width:26, height:26, borderRadius:7, background:"var(--ink-solid)", color:"var(--ink-solid-fg)", display:"grid", placeItems:"center", fontSize:12.5, fontWeight:600, fontFamily:"JetBrains Mono"}}>{s.n}</div>
+                <div>
+                  <div style={{fontSize:13.5, fontWeight:600, color:"var(--ink)", marginBottom:2}}>{s.h}</div>
+                  <div style={{fontSize:12.5, lineHeight:1.55, color:"var(--ink-3)"}}>{s.body}</div>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <div style={{marginTop:14, padding:"10px 12px", border:"1px solid var(--line)", borderRadius:8, background:"var(--surface-2)", fontSize:12, color:"var(--ink-3)"}}>
+            Keyboard: <span className="kbd">⌘J</span> toggle Copilot · <span className="kbd">⌘K</span> global search · <span className="kbd">Alt + ←/→</span> step through the workflow.
+          </div>
+        </div>
+      </div>
+
+      <div className="card" style={{marginTop:16}}>
+        <div className="card-head">
+          <div>
+            <div className="card-title">Resources</div>
+            <div className="card-sub">Hosted instances, documentation, and source.</div>
+          </div>
+        </div>
+        <div style={{padding:"4px 18px 18px", fontSize:12.5, lineHeight:1.8, color:"var(--ink-2)"}}>
+          <div>Hosted v1 (R/Shiny): <a href="https://aimed-lab.shinyapps.io/SEAS/" target="_blank" rel="noreferrer" style={{color:"var(--teal-ink)"}}>aimed-lab.shinyapps.io/SEAS</a></div>
+          <div>Documentation / tutorial: <a href="https://aimed-uab.github.io/SEAS/" target="_blank" rel="noreferrer" style={{color:"var(--teal-ink)"}}>aimed-uab.github.io/SEAS</a></div>
+          <div>Source: <a href="https://github.com/aimed-lab/SEAS" target="_blank" rel="noreferrer" style={{color:"var(--teal-ink)"}}>github.com/aimed-lab/SEAS</a></div>
+          <div>Paper (full text): <a href="https://www.frontiersin.org/journals/big-data/articles/10.3389/fdata.2021.725276/full" target="_blank" rel="noreferrer" style={{color:"var(--teal-ink)"}}>frontiersin.org · 10.3389/fdata.2021.725276</a></div>
         </div>
       </div>
     </div>
@@ -583,7 +693,7 @@ const AboutScreen = ({ onBack })=>{
 };
 
 // ---------- App ----------
-const currentUser = { name: "Jake Y. Chen", email: "jakechen@uab.edu", initials: "JC" };
+const currentUser = { name: BRANDING.userName, email: BRANDING.userEmail, initials: BRANDING.userInitials };
 
 const App = () => {
   const [screen, setScreen] = uS2(() => localStorage.getItem("seas-screen") || "overview");

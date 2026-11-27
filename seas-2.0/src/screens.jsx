@@ -69,7 +69,7 @@ const OverviewScreen = ({ dataset, onStart, onResume }) => {
             Annotate the <em>metadata neighborhood</em> of any sample.
           </h1>
           <div style={{fontSize:14, color:"var(--ink-3)", maxWidth:720}}>
-            SEAS 2.0 finds which clinical, molecular, and radiomic features are over-represented in a cohort you define — with AI that plans the analysis, narrates the results, and writes the methods.
+            Given a 2D sample embedding and a table of per-sample clinotypes, SEAS 2.0 identifies which clinical, molecular, or radiomic features are statistically over-represented in a user-defined cohort versus the background population. Hypergeometric / Fisher's exact, KS and Wilcoxon, log-rank — with BH-adjusted <span className="mono">q</span>.
           </div>
         </div>
         <div style={{display:"flex", gap:8}}>
@@ -191,7 +191,7 @@ const OverviewScreen = ({ dataset, onStart, onResume }) => {
       </div>
 
       {/* footer */}
-      <div style={{fontSize:11.5, color:"var(--ink-4)", textAlign:"center"}}>SEAS 2.0 · Jake Y. Chen, PhD · © 2026</div>
+      <div style={{fontSize:11.5, color:"var(--ink-4)", textAlign:"center"}}>{BRANDING.footer}</div>
     </div>
   );
 };
@@ -947,7 +947,7 @@ const ReportScreen = ({onBack, onProceed, cohortSize})=>{
           </div>
           <div style={{padding:"18px 22px", maxWidth:720}}>
             <div className="serif" style={{fontSize:28, lineHeight:1.15, marginBottom:10}}>Radiomic-defined GBM neighborhood around TCGA-02-0001-01</div>
-            <div style={{fontSize:12.5, color:"var(--ink-3)", marginBottom:18}}>Author: Jake Y. Chen, PhD · Apr 21, 2026</div>
+            <div style={{fontSize:12.5, color:"var(--ink-3)", marginBottom:18}}>Author: {BRANDING.reportAuthor} · Apr 21, 2026</div>
 
             <h3 style={{fontSize:13.5, margin:"18px 0 6px", textTransform:"uppercase", letterSpacing:".08em", color:"var(--ink-3)"}}>Abstract</h3>
             <p style={{fontSize:13.5, lineHeight:1.6, margin:0}}>
