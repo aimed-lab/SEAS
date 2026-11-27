@@ -4,25 +4,14 @@ output: html_document
 ---
 
 
-# Principle Investigator:
-* Jake Y. Chen, Ph.D.
+# Maintained by
 
-# Team Members:
-* Thanh Nguyen
-* Samuel Bharti
-* Zongliang Yue
+[AIMED Lab](https://aimed-lab.org/), University of Alabama at Birmingham, Alabama, USA.
 
-# Acknowledgement:
-Some information.
+# How to cite
 
-# How to cite us:
-Some information.
+Nguyen TM, Bharti S, Yue Z, Willey CD and Chen JY (2021) *Statistical Enrichment Analysis of Samples: A General-Purpose Tool to Annotate Metadata Neighborhoods of Biological Samples.* **Front. Big Data** 4:725276. doi: [10.3389/fdata.2021.725276](https://doi.org/10.3389/fdata.2021.725276)
 
-# Contact Us
-If you have questions or comments about the SEAS applications, please email Dr. Jake Chen, [jakechen@uab.edu](mailto:jakechen@uab.edu).
+# Contact
 
-
-If you need any technical support, please email Samuel Bharti, [sbharti@uab.edu](mailto:sbharti@uab.edu).
-
-
-Our lab: [AI.MED Laboratory](http://aimed-lab.org/), University of Alabama at Birmingham, Alabama, USA.
+For questions, feedback, bug reports, or technical support regarding SEAS, please email the AIMED Lab at [jakechen@uab.edu](mailto:jakechen@uab.edu).
