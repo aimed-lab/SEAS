@@ -6,6 +6,12 @@ All notable changes to SEAS 2.0 are recorded here. Dates are in `YYYY-MM-DD`.
 
 The current version is also displayed in the in-app **About → Release notes** section; keep that `RELEASES` array in `src/app.jsx` in sync with the entries below.
 
+## [2.0.18] — 2026-12-23
+
+### Changed
+- **Typography**: swap `Inter` + `JetBrains Mono` + `Instrument Serif` → `Geist` + `Geist Mono` (and drop the editorial serif). Hero and demo-report titles now use Geist at tight tracking (`-0.03em` / `-0.02em`) instead of the Instrument Serif display face. All `fontFamily` inline styles and SVG axis labels updated.
+- **Copy density**: trimmed the Overview hero subtitle, the About opener, the How-to-use step bodies, and Statistical methods notes. `aboutSubtitle` in both `BRANDING` variants shortened to one line.
+
 ## [2.0.17] — 2026-11-27
 
 ### Changed

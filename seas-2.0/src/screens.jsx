@@ -64,12 +64,12 @@ const OverviewScreen = ({ dataset, onStart, onResume }) => {
     <div style={{padding:"28px 28px 40px", maxWidth:1200, margin:"0 auto"}}>
       <div style={{display:"flex", alignItems:"flex-end", justifyContent:"space-between", marginBottom:18}}>
         <div>
-          <div style={{fontSize:11.5, color:"var(--ink-3)", textTransform:"uppercase", letterSpacing:".08em"}}>Statistical Enrichment Analysis of Samples</div>
-          <h1 className="serif" style={{fontSize:46, margin:"6px 0 4px", letterSpacing:"-.02em", fontWeight:400}}>
-            Annotate the <em>metadata neighborhood</em> of any sample.
+          <div style={{fontSize:11.5, color:"var(--ink-3)", textTransform:"uppercase", letterSpacing:".08em"}}>SEAS 2.0</div>
+          <h1 style={{fontSize:42, margin:"8px 0 8px", letterSpacing:"-0.03em", fontWeight:500, lineHeight:1.05}}>
+            Annotate the metadata<br/>neighborhood of any sample.
           </h1>
-          <div style={{fontSize:14, color:"var(--ink-3)", maxWidth:720}}>
-            Given a 2D sample embedding and a table of per-sample clinotypes, SEAS 2.0 identifies which clinical, molecular, or radiomic features are statistically over-represented in a user-defined cohort versus the background population. Hypergeometric / Fisher's exact, KS and Wilcoxon, log-rank — with BH-adjusted <span className="mono">q</span>.
+          <div style={{fontSize:14.5, color:"var(--ink-3)", maxWidth:560, lineHeight:1.5}}>
+            Define a cohort on your embedding. See which clinotypes are enriched, with BH-adjusted <span className="mono">q</span>.
           </div>
         </div>
         <div style={{display:"flex", gap:8}}>
@@ -101,7 +101,7 @@ const OverviewScreen = ({ dataset, onStart, onResume }) => {
             ].map((s,i)=>(
               <div key={i} style={{padding:"14px 16px", borderRight: i<3?"1px solid var(--line)":"none"}}>
                 <div style={{fontSize:11, color:"var(--ink-3)", textTransform:"uppercase", letterSpacing:".06em"}}>{s.l}</div>
-                <div style={{fontSize:17, fontWeight:600, marginTop:3, fontFamily: i===3?"inherit":"JetBrains Mono"}}>{s.v}</div>
+                <div style={{fontSize:17, fontWeight:600, marginTop:3, fontFamily: i===3?"inherit":"'Geist Mono', ui-monospace, monospace"}}>{s.v}</div>
               </div>
             ))}
           </div>
@@ -521,7 +521,7 @@ const CohortScreen = ({ onBack, onProceed, onPivot, pivotId, cohortIds })=>{
             {method==="neighborhood" && <>
               <div>
                 <div style={{fontSize:11.5, color:"var(--ink-3)"}}>Sample of interest (pivot)</div>
-                <select value={pivotId} onChange={e=>onPivot(e.target.value)} style={{width:"100%", marginTop:4, padding:"8px 10px", border:"1px solid var(--line)", borderRadius:8, background:"var(--surface)", fontSize:12.5, fontFamily:"JetBrains Mono"}}>
+                <select value={pivotId} onChange={e=>onPivot(e.target.value)} style={{width:"100%", marginTop:4, padding:"8px 10px", border:"1px solid var(--line)", borderRadius:8, background:"var(--surface)", fontSize:12.5, fontFamily:"'Geist Mono', ui-monospace, monospace"}}>
                   {embedding.slice(0,20).map(d=><option key={d.id}>{d.id}</option>)}
                 </select>
               </div>
@@ -747,12 +747,12 @@ const DiscreteScreen = ({ onBack, onProceed, cohortSize })=>{
             <div style={{padding:12, display:"grid", gridTemplateColumns:"1fr 1fr", gap:8}}>
               <div style={{padding:"10px 12px", border:"1px solid var(--line)", borderRadius:8}}>
                 <div style={{fontSize:11, color:"var(--ink-3)"}}>In cohort</div>
-                <div style={{fontSize:18, fontWeight:600, fontFamily:"JetBrains Mono"}}>12 / 16</div>
+                <div style={{fontSize:18, fontWeight:600, fontFamily:"'Geist Mono', ui-monospace, monospace"}}>12 / 16</div>
                 <div style={{fontSize:11, color:"var(--ink-3)"}}>75%</div>
               </div>
               <div style={{padding:"10px 12px", border:"1px solid var(--line)", borderRadius:8}}>
                 <div style={{fontSize:11, color:"var(--ink-3)"}}>In population</div>
-                <div style={{fontSize:18, fontWeight:600, fontFamily:"JetBrains Mono"}}>71 / 434</div>
+                <div style={{fontSize:18, fontWeight:600, fontFamily:"'Geist Mono', ui-monospace, monospace"}}>71 / 434</div>
                 <div style={{fontSize:11, color:"var(--ink-3)"}}>16%</div>
               </div>
             </div>
@@ -794,7 +794,7 @@ const ContinuousScreen = ({onBack, onProceed, cohortSize})=>{
               <button key={r.clinotype} onClick={()=>setPicked(r.clinotype)} style={{display:"flex", alignItems:"center", gap:8, width:"100%", textAlign:"left", padding:"10px 12px", border:0, borderBottom:"1px solid var(--line-2)", background: picked===r.clinotype?"var(--teal-wash)":"#fff", cursor:"pointer"}}>
                 <Icon name={r.enriched?"trending":"chart"} size={14} style={{color: r.enriched?"#2f6b3a":"var(--ink-3)"}}/>
                 <div style={{flex:1, lineHeight:1.2}}>
-                  <div style={{fontSize:12.5, fontFamily:"JetBrains Mono"}}>{r.clinotype}</div>
+                  <div style={{fontSize:12.5, fontFamily:"'Geist Mono', ui-monospace, monospace"}}>{r.clinotype}</div>
                   <div style={{fontSize:11, color:"var(--ink-3)"}}>q = {r.padj} {r.enriched && <span style={{color:"#2f6b3a"}}>· {r.dir}</span>}</div>
                 </div>
                 {r.enriched && <span className="chip ok" style={{padding:"1px 6px", fontSize:10}}>●</span>}
@@ -946,7 +946,7 @@ const ReportScreen = ({onBack, onProceed, cohortSize})=>{
             <span className="chip ai"><Icon name="sparkle" size={11}/> draft · editable</span>
           </div>
           <div style={{padding:"18px 22px", maxWidth:720}}>
-            <div className="serif" style={{fontSize:28, lineHeight:1.15, marginBottom:10}}>Radiomic-defined GBM neighborhood around TCGA-02-0001-01</div>
+            <div style={{fontSize:26, fontWeight:500, lineHeight:1.2, letterSpacing:"-0.02em", marginBottom:10}}>Radiomic-defined GBM neighborhood around TCGA-02-0001-01</div>
             <div style={{fontSize:12.5, color:"var(--ink-3)", marginBottom:18}}>Author: {BRANDING.reportAuthor} · Apr 21, 2026</div>
 
             <h3 style={{fontSize:13.5, margin:"18px 0 6px", textTransform:"uppercase", letterSpacing:".08em", color:"var(--ink-3)"}}>Abstract</h3>

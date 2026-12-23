@@ -20,7 +20,7 @@ const BRANDING = ({
     userName:       "SEAS User",
     userEmail:      "user@terrainatlas.com",
     userInitials:   "SU",
-    aboutSubtitle:  "A general-purpose tool from the AIMED Lab to annotate metadata neighborhoods of biological samples.",
+    aboutSubtitle:  "Annotate the metadata neighborhood of biological samples.",
     methodsRef:     "SEAS 2.0 (AIMED Lab, 2026)",
     footer:         "SEAS 2.0 · AIMED Lab · © 2026",
   },
@@ -32,7 +32,7 @@ const BRANDING = ({
     userName:       "SEAS User",
     userEmail:      "user@aimed-lab.org",
     userInitials:   "SU",
-    aboutSubtitle:  "A general-purpose tool from the AIMED Lab to annotate metadata neighborhoods of biological samples.",
+    aboutSubtitle:  "Annotate the metadata neighborhood of biological samples.",
     methodsRef:     "SEAS 2.0 (AIMED Lab, 2026)",
     footer:         "SEAS 2.0 · AIMED Lab · © 2026",
   },
@@ -45,6 +45,11 @@ const BRANDING = ({
 // with each user-visible release; MINOR for feature-complete milestones;
 // MAJOR for breaking changes. "beta.N" suffixes are no longer used.
 const RELEASES = [
+  { v: "2.0.18", d: "2026-12-23", notes: [
+    "Typography refresh: Geist + Geist Mono replace Inter + JetBrains Mono.",
+    "Drop Instrument Serif; hero and report titles use Geist at tight tracking.",
+    "Trim copy on Overview hero and About (opener, Publication, methods, how-to).",
+  ]},
   { v: "2.0.17", d: "2026-11-27", notes: [
     "Adopt 2.0.PATCH versioning convention (previously 2.0.0-beta.PATCH); older entries renumbered to match.",
     "Replace personal attribution with AIMED Lab branding (sidebar, breadcrumb, footer, About, report byline).",
@@ -602,34 +607,34 @@ const AboutScreen = ({ onBack })=>{
   url     = {https://www.frontiersin.org/articles/10.3389/fdata.2021.725276/full}
 }`;
   const tests = [
-    { type: "Discrete (categorical)",      test: "Hypergeometric / Fisher's exact", notes: "Two-sided by default; one-sided available for directional hypotheses." },
-    { type: "Continuous (numeric)",        test: "Kolmogorov–Smirnov · Wilcoxon rank-sum", notes: "Non-parametric; no distributional assumption on the clinotype." },
-    { type: "Time-to-event (survival)",    test: "Log-rank (Kaplan–Meier)", notes: "Cohort vs. background; proportional-hazards not required." },
-    { type: "Multiple testing",            test: "Benjamini–Hochberg (default) · Bonferroni", notes: "Reported as adjusted p (q-value) alongside raw p." },
+    { type: "Discrete",      test: "Hypergeometric / Fisher's exact", notes: "Two-sided by default." },
+    { type: "Continuous",    test: "Kolmogorov–Smirnov · Wilcoxon",   notes: "Non-parametric." },
+    { type: "Survival",      test: "Log-rank (Kaplan–Meier)",          notes: "Cohort vs. background." },
+    { type: "Correction",    test: "Benjamini–Hochberg · Bonferroni",  notes: "Adjusted q alongside raw p." },
   ];
   const steps = [
-    { n: "1", h: "Data input",           body: "Upload a clinotype table (TSV/CSV; first column = sample ID) and an optional 2D embedding (sample_id, x, y). If the embedding is absent, compute UMAP or t-SNE in-app." },
-    { n: "2", h: "Clinotype relations",  body: "SEAS auto-detects per-column data type and renders grouped bar plots (discrete pairs) and scatter + linear fit (continuous pairs) for exploratory QC before any cohort is defined." },
-    { n: "3", h: "Cohort selection",     body: "Define the cohort of interest in the embedding view by box selection, k-nearest-neighbor (pivot sample + radius), or paste-a-list of sample IDs." },
-    { n: "4", h: "Discrete enrichment",  body: "Per-feature table: # in cohort / # in population, fold change, raw p (hypergeometric / Fisher), BH-adjusted q, and a volcano plot." },
-    { n: "5", h: "Continuous enrichment",body: "Per-feature KDE and box plots comparing cohort vs. background; KS and Wilcoxon statistics with BH-adjusted q." },
-    { n: "6", h: "Survival",             body: "Kaplan–Meier curves for cohort vs. rest, median survival, hazard ratio (if Cox is fitted), and log-rank p." },
-    { n: "7", h: "Final report",         body: "Exportable methods + results summary (Markdown / PDF). The AI Copilot drafts the Methods paragraph using the actual parameter values of your run." },
+    { n: "1", h: "Data input",           body: "Upload a clinotype table and (optional) 2D embedding. Compute UMAP / t-SNE in-app if missing." },
+    { n: "2", h: "Clinotype relations",  body: "Auto-typed columns, bar and scatter plots for exploratory QC." },
+    { n: "3", h: "Cohort selection",     body: "Box-select, k-NN around a pivot sample, or paste a sample-ID list." },
+    { n: "4", h: "Discrete enrichment",  body: "Counts, fold change, Fisher / hypergeometric p, BH-adjusted q, volcano." },
+    { n: "5", h: "Continuous enrichment",body: "KDE and box plots; KS and Wilcoxon with BH-adjusted q." },
+    { n: "6", h: "Survival",             body: "Kaplan–Meier, median survival, log-rank p (optional Cox HR)." },
+    { n: "7", h: "Final report",         body: "Methods + results export (Markdown / PDF), drafted by Copilot from run parameters." },
   ];
   return (
     <div style={{padding:"28px 28px 48px", maxWidth:920, margin:"0 auto"}}>
       <PageHeader step={1} totalSteps={1} title="About SEAS" subtitle={BRANDING.aboutSubtitle} onBack={onBack}/>
 
       <div className="card" style={{marginTop:18, padding:22}}>
-        <p style={{fontSize:13.5, lineHeight:1.6, color:"var(--ink-2)"}}>
-          <strong>SEAS</strong> (Statistical Enrichment Analysis of Samples) is a general-purpose tool for annotating the <em>metadata neighborhood</em> of biological samples. Given a 2D embedding (UMAP / t-SNE) and a table of per-sample clinotypes, SEAS identifies which clinical, molecular, or radiomic features are statistically over-represented in a user-defined cohort versus the background population. SEAS 2.0 preserves the statistical engine of the 2021 paper; results from the original Shiny app are reproducible. The rewrite adds a modern web UI, an AI Copilot with agentic tool-calling (<span className="mono">seas.cohort.*</span>, <span className="mono">seas.enrich.*</span>, <span className="mono">seas.survival</span>, <span className="mono">seas.report.*</span>), and MCP-based data connectors (TCGA, cBioPortal, REDCap, FHIR, S3, GDC).
+        <p style={{fontSize:14, lineHeight:1.55, color:"var(--ink-2)", maxWidth:640, margin:0}}>
+          A general-purpose tool for annotating the metadata neighborhood of biological samples. Define a cohort on a 2D embedding; SEAS reports which clinotypes are enriched vs. the background.
         </p>
-        <div style={{display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:12, marginTop:14}}>
+        <div style={{display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:12, marginTop:16}}>
           <Stat label="Version" value={CURRENT_VERSION}/>
           <Stat label="Release" value={CURRENT_RELEASE_DATE}/>
           <Stat label="License" value="MIT"/>
         </div>
-        <div style={{marginTop:12, fontSize:12.5, color:"var(--ink-3)"}}>
+        <div style={{marginTop:14, fontSize:12.5, color:"var(--ink-3)"}}>
           Maintained by the <a href={BRANDING.labUrl} target="_blank" rel="noreferrer" style={{color:"var(--teal-ink)"}}>{BRANDING.labName}</a> · deployed at <span className="mono">{BRANDING.deploymentHost}</span>
         </div>
       </div>
@@ -638,7 +643,7 @@ const AboutScreen = ({ onBack })=>{
         <div className="card-head">
           <div>
             <div className="card-title">Publication</div>
-            <div className="card-sub">Cite the 2021 Frontiers in Big Data paper in any work that uses SEAS.</div>
+            <div className="card-sub">Cite the 2021 paper.</div>
           </div>
         </div>
         <div style={{padding:"14px 18px"}}>
@@ -673,7 +678,7 @@ const AboutScreen = ({ onBack })=>{
         <div className="card-head">
           <div>
             <div className="card-title">Statistical methods</div>
-            <div className="card-sub">Tests applied per clinotype type, with multiple-testing correction.</div>
+            <div className="card-sub">Tests per clinotype type.</div>
           </div>
         </div>
         <div style={{padding:"4px 0 0"}}>
@@ -696,14 +701,14 @@ const AboutScreen = ({ onBack })=>{
         <div className="card-head">
           <div>
             <div className="card-title">How to use SEAS</div>
-            <div className="card-sub">The seven-step workflow — follow in order; all steps map to a sidebar screen.</div>
+            <div className="card-sub">Seven steps, one sidebar screen each.</div>
           </div>
         </div>
         <div style={{padding:"4px 18px 18px"}}>
           <ol style={{margin:0, padding:0, listStyle:"none", display:"flex", flexDirection:"column", gap:10}}>
             {steps.map((s,i)=>(
               <li key={i} style={{display:"flex", gap:12, padding:"10px 0", borderTop: i?"1px solid var(--line-2)":"none"}}>
-                <div style={{flexShrink:0, width:26, height:26, borderRadius:7, background:"var(--ink-solid)", color:"var(--ink-solid-fg)", display:"grid", placeItems:"center", fontSize:12.5, fontWeight:600, fontFamily:"JetBrains Mono"}}>{s.n}</div>
+                <div style={{flexShrink:0, width:26, height:26, borderRadius:7, background:"var(--ink-solid)", color:"var(--ink-solid-fg)", display:"grid", placeItems:"center", fontSize:12.5, fontWeight:600, fontFamily:"'Geist Mono', ui-monospace, monospace"}}>{s.n}</div>
                 <div>
                   <div style={{fontSize:13.5, fontWeight:600, color:"var(--ink)", marginBottom:2}}>{s.h}</div>
                   <div style={{fontSize:12.5, lineHeight:1.55, color:"var(--ink-3)"}}>{s.body}</div>
@@ -721,7 +726,7 @@ const AboutScreen = ({ onBack })=>{
         <div className="card-head">
           <div>
             <div className="card-title">Release notes</div>
-            <div className="card-sub">Newest first · the current version is shown in the summary above.</div>
+            <div className="card-sub">Newest first.</div>
           </div>
         </div>
         <div style={{padding:"4px 18px 18px"}}>

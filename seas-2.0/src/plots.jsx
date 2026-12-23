@@ -35,13 +35,13 @@ const EmbeddingPlot = ({
         {yTicks.map(t=>(
           <g key={'y'+t}>
             <line x1={pad.l} x2={width-pad.r} y1={sy(t)} y2={sy(t)} stroke="var(--line-2)"/>
-            <text x={pad.l-8} y={sy(t)+4} textAnchor="end" fontSize="10.5" fontFamily="JetBrains Mono" fill="var(--ink-3)">{t}</text>
+            <text x={pad.l-8} y={sy(t)+4} textAnchor="end" fontSize="10.5" fontFamily="Geist Mono, ui-monospace, monospace" fill="var(--ink-3)">{t}</text>
           </g>
         ))}
         {xTicks.map(t=>(
           <g key={'x'+t}>
             <line y1={pad.t} y2={height-pad.b} x1={sx(t)} x2={sx(t)} stroke="var(--line-2)"/>
-            <text y={height-pad.b+16} x={sx(t)} textAnchor="middle" fontSize="10.5" fontFamily="JetBrains Mono" fill="var(--ink-3)">{t}</text>
+            <text y={height-pad.b+16} x={sx(t)} textAnchor="middle" fontSize="10.5" fontFamily="Geist Mono, ui-monospace, monospace" fill="var(--ink-3)">{t}</text>
           </g>
         ))}
         <line x1={pad.l} x2={width-pad.r} y1={height-pad.b} y2={height-pad.b} stroke="var(--ink-4)"/>
@@ -119,10 +119,10 @@ const KMPlot = ({width=560, height=320}) => {
     <svg width={width} height={height}>
       {yTicks.map(t=>(<g key={'y'+t}>
         <line x1={pad.l} x2={width-pad.r} y1={sy(t)} y2={sy(t)} stroke="var(--line-2)"/>
-        <text x={pad.l-8} y={sy(t)+4} textAnchor="end" fontSize="10.5" fontFamily="JetBrains Mono" fill="var(--ink-3)">{t.toFixed(2)}</text>
+        <text x={pad.l-8} y={sy(t)+4} textAnchor="end" fontSize="10.5" fontFamily="Geist Mono, ui-monospace, monospace" fill="var(--ink-3)">{t.toFixed(2)}</text>
       </g>))}
       {xTicks.map(t=>(<g key={'x'+t}>
-        <text x={sx(t)} y={height-pad.b+16} textAnchor="middle" fontSize="10.5" fontFamily="JetBrains Mono" fill="var(--ink-3)">{t}</text>
+        <text x={sx(t)} y={height-pad.b+16} textAnchor="middle" fontSize="10.5" fontFamily="Geist Mono, ui-monospace, monospace" fill="var(--ink-3)">{t}</text>
       </g>))}
       <line x1={pad.l} x2={width-pad.r} y1={height-pad.b} y2={height-pad.b} stroke="var(--ink-4)"/>
       <line x1={pad.l} x2={pad.l} y1={pad.t} y2={height-pad.b} stroke="var(--ink-4)"/>
@@ -134,7 +134,7 @@ const KMPlot = ({width=560, height=320}) => {
       <g transform={`translate(${width-pad.r-90},${pad.t+10})`}>
         <rect width="84" height="58" rx="6" fill="var(--surface)" stroke="var(--line)"/>
         <text x="10" y="16" fontSize="10.5" fill="var(--ink-3)">log-rank</text>
-        <text x="10" y="34" fontSize="13" fontFamily="JetBrains Mono" fill="var(--ink)">p = 0.031</text>
+        <text x="10" y="34" fontSize="13" fontFamily="Geist Mono, ui-monospace, monospace" fill="var(--ink)">p = 0.031</text>
         <text x="10" y="50" fontSize="10.5" fill="var(--ink-3)">HR 1.34 (95% CI 1.02–1.76)</text>
       </g>
       {/* legend */}
@@ -165,11 +165,11 @@ const KDEPlot = ({width=560, height=260, title="Kernel Density Estimates for CDE
       <text x={pad.l} y={14} fontSize="11.5" fontWeight="500" fill="var(--ink)">{title}</text>
       {xTicks.map(t=>(<g key={'x'+t}>
         <line x1={sx(t)} x2={sx(t)} y1={pad.t} y2={height-pad.b} stroke="var(--line-2)"/>
-        <text x={sx(t)} y={height-pad.b+16} textAnchor="middle" fontSize="10.5" fontFamily="JetBrains Mono" fill="var(--ink-3)">{t}</text>
+        <text x={sx(t)} y={height-pad.b+16} textAnchor="middle" fontSize="10.5" fontFamily="Geist Mono, ui-monospace, monospace" fill="var(--ink-3)">{t}</text>
       </g>))}
       {[0,0.01,0.02,0.03].map(t=>(<g key={'y'+t}>
         <line x1={pad.l} x2={width-pad.r} y1={sy(t)} y2={sy(t)} stroke="var(--line-2)"/>
-        <text x={pad.l-6} y={sy(t)+4} textAnchor="end" fontSize="10.5" fontFamily="JetBrains Mono" fill="var(--ink-3)">{t.toFixed(2)}</text>
+        <text x={pad.l-6} y={sy(t)+4} textAnchor="end" fontSize="10.5" fontFamily="Geist Mono, ui-monospace, monospace" fill="var(--ink-3)">{t.toFixed(2)}</text>
       </g>))}
       <line x1={pad.l} x2={width-pad.r} y1={height-pad.b} y2={height-pad.b} stroke="var(--ink-4)"/>
       <line x1={pad.l} x2={pad.l} y1={pad.t} y2={height-pad.b} stroke="var(--ink-4)"/>
@@ -203,7 +203,7 @@ const BoxPlot = ({width=560, height=260})=>{
       <text x={pad.l} y={14} fontSize="11.5" fontWeight="500" fill="var(--ink)">longest_dimension (mm) by Cluster</text>
       {[0,.25,.5,.75,1].map(t=>(<g key={t}>
         <line x1={pad.l} x2={width-pad.r} y1={sy(t)} y2={sy(t)} stroke="var(--line-2)"/>
-        <text x={pad.l-6} y={sy(t)+4} textAnchor="end" fontSize="10.5" fontFamily="JetBrains Mono" fill="var(--ink-3)">{(t*80).toFixed(0)}</text>
+        <text x={pad.l-6} y={sy(t)+4} textAnchor="end" fontSize="10.5" fontFamily="Geist Mono, ui-monospace, monospace" fill="var(--ink-3)">{(t*80).toFixed(0)}</text>
       </g>))}
       {groups.map((g,i)=>{
         const cx = pad.l + bw*i + bw/2;
@@ -241,11 +241,11 @@ const VolcanoPlot = ({width=560, height=340, onPick, picked})=>{
     <svg width={width} height={height}>
       {[.5,1,2,4].map(t=>(<g key={t}>
         <line x1={sx(t)} x2={sx(t)} y1={pad.t} y2={height-pad.b} stroke="var(--line-2)"/>
-        <text x={sx(t)} y={height-pad.b+16} textAnchor="middle" fontSize="10.5" fontFamily="JetBrains Mono" fill="var(--ink-3)">{t}×</text>
+        <text x={sx(t)} y={height-pad.b+16} textAnchor="middle" fontSize="10.5" fontFamily="Geist Mono, ui-monospace, monospace" fill="var(--ink-3)">{t}×</text>
       </g>))}
       {[0,5,10,15,20].map(t=>(<g key={t}>
         <line y1={sy(t)} y2={sy(t)} x1={pad.l} x2={width-pad.r} stroke="var(--line-2)"/>
-        <text y={sy(t)+4} x={pad.l-6} textAnchor="end" fontSize="10.5" fontFamily="JetBrains Mono" fill="var(--ink-3)">{t}</text>
+        <text y={sy(t)+4} x={pad.l-6} textAnchor="end" fontSize="10.5" fontFamily="Geist Mono, ui-monospace, monospace" fill="var(--ink-3)">{t}</text>
       </g>))}
       <line x1={sx(1)} x2={sx(1)} y1={pad.t} y2={height-pad.b} stroke="var(--ink-4)" strokeDasharray="3 3"/>
       <line y1={sy(-Math.log10(0.05))} y2={sy(-Math.log10(0.05))} x1={pad.l} x2={width-pad.r} stroke="var(--ink-4)" strokeDasharray="3 3"/>
