@@ -2,22 +2,23 @@
 
 const { useState: uS, useMemo: uM, useEffect: uE } = React;
 
-// ---------- Shared layout: PageHeader ----------
+// ---------- Shared layout: PageHeader (slim) ----------
 const PageHeader = ({ title, subtitle, step, totalSteps, onBack, onProceed, rightSlot }) => (
-  <div style={{display:"flex", alignItems:"flex-end", justifyContent:"space-between", gap:16, padding:"18px 28px 14px", borderBottom:"1px solid var(--line)", background:"var(--surface)"}}>
-    <div>
-      <div style={{display:"flex", alignItems:"center", gap:10, fontSize:11.5, color:"var(--ink-3)", textTransform:"uppercase", letterSpacing:".08em"}}>
-        <span>Step {step} / {totalSteps}</span>
-        <span>·</span>
-        <span>SEAS Workflow</span>
-      </div>
-      <h1 style={{fontSize:22, margin:"4px 0 2px", letterSpacing:"-.01em", fontWeight:600}}>{title}</h1>
-      {subtitle && <div style={{fontSize:13, color:"var(--ink-3)", maxWidth:720}}>{subtitle}</div>}
+  <div style={{display:"flex", alignItems:"center", justifyContent:"space-between", gap:16, padding:"14px 28px", borderBottom:"1px solid var(--line)", background:"var(--surface)"}}>
+    <div style={{display:"flex", alignItems:"center", gap:12, minWidth:0}}>
+      {step && (
+        <div style={{display:"flex", alignItems:"center", gap:4, fontSize:11, color:"var(--ink-3)", padding:"3px 8px", borderRadius:999, background:"var(--surface-2)", border:"1px solid var(--line)", flexShrink:0}}>
+          <span className="mono" style={{fontWeight:600, color:"var(--ink-2)"}}>{step}</span>
+          <span style={{opacity:.5}}>/</span>
+          <span>{totalSteps}</span>
+        </div>
+      )}
+      <h1 style={{fontSize:17, margin:0, letterSpacing:"-0.015em", fontWeight:500}}>{title}</h1>
     </div>
-    <div style={{display:"flex", alignItems:"center", gap:8}}>
+    <div style={{display:"flex", alignItems:"center", gap:6}}>
       {rightSlot}
-      {onBack && <button className="btn" onClick={onBack}><Icon name="chevL" size={14}/> Back</button>}
-      {onProceed && <button className="btn primary" onClick={onProceed}>Proceed <Icon name="arrowR" size={14}/></button>}
+      {onBack && <button className="btn sm" onClick={onBack}><Icon name="chevL" size={13}/></button>}
+      {onProceed && <button className="btn primary sm" onClick={onProceed}>Next <Icon name="arrowR" size={13}/></button>}
     </div>
   </div>
 );
@@ -57,141 +58,67 @@ const Interpretation = ({ bullets, title="AI interpretation", action }) => (
 );
 
 // ==============================================================
-//  OVERVIEW / HOME
+//  OVERVIEW / HOME — minimalist landing with two paths
 // ==============================================================
-const OverviewScreen = ({ dataset, onStart, onResume }) => {
+const OverviewScreen = ({ dataset, onStart, onFast, onGuided, onResume }) => {
+  const [hover, setHover] = uS(false);
+  const [filename, setFilename] = uS(null);
+  const onDrop = (e) => {
+    e.preventDefault(); setHover(false);
+    const f = e.dataTransfer?.files?.[0];
+    if (f) { setFilename(f.name); setTimeout(()=>onFast && onFast(), 500); }
+  };
   return (
-    <div style={{padding:"28px 28px 40px", maxWidth:1200, margin:"0 auto"}}>
-      <div style={{display:"flex", alignItems:"flex-end", justifyContent:"space-between", marginBottom:18}}>
-        <div>
-          <div style={{fontSize:11.5, color:"var(--ink-3)", textTransform:"uppercase", letterSpacing:".08em"}}>SEAS 2.0</div>
-          <h1 style={{fontSize:42, margin:"8px 0 8px", letterSpacing:"-0.03em", fontWeight:500, lineHeight:1.05}}>
-            Annotate the metadata<br/>neighborhood of any sample.
-          </h1>
-          <div style={{fontSize:14.5, color:"var(--ink-3)", maxWidth:560, lineHeight:1.5}}>
-            Define a cohort on your embedding. See which clinotypes are enriched, with BH-adjusted <span className="mono">q</span>.
+    <div style={{minHeight:"calc(100vh - 110px)", display:"grid", placeItems:"center", padding:"40px 24px"}}>
+      <div style={{width:"100%", maxWidth:720, textAlign:"center"}}>
+        <h1 style={{fontSize:40, margin:"0 0 10px", letterSpacing:"-0.035em", fontWeight:500, lineHeight:1.05}}>
+          Which clinotypes define your cohort?
+        </h1>
+        <div style={{fontSize:14.5, color:"var(--ink-3)", marginBottom:28}}>
+          Drop a file. Get enrichment.
+        </div>
+
+        {/* Dropzone */}
+        <div
+          onDragOver={(e)=>{e.preventDefault(); setHover(true);}}
+          onDragLeave={()=>setHover(false)}
+          onDrop={onDrop}
+          onClick={()=>onFast && onFast()}
+          style={{
+            border:"1.5px dashed "+(hover?"var(--teal)":"var(--line)"),
+            background: hover ? "var(--teal-wash)" : "var(--surface)",
+            borderRadius:16, padding:"44px 24px", cursor:"pointer",
+            transition:"all 120ms ease",
+          }}
+        >
+          <div style={{width:44, height:44, borderRadius:12, background:"var(--surface-2)", border:"1px solid var(--line)", margin:"0 auto 14px", display:"grid", placeItems:"center"}}>
+            <Icon name="upload" size={20} style={{color:"var(--ink-3)"}}/>
+          </div>
+          <div style={{fontSize:15, fontWeight:500, marginBottom:4}}>
+            {filename || "Drop CSV / TSV here"}
+          </div>
+          <div style={{fontSize:12.5, color:"var(--ink-3)"}}>
+            Clinotype table · embedding optional
           </div>
         </div>
-        <div style={{display:"flex", gap:8}}>
-          <button className="btn" onClick={onResume}><Icon name="refresh" size={14}/> Resume</button>
-          <button className="btn ai" onClick={onStart}><Icon name="sparkle" size={14}/> Start with Copilot</button>
+
+        {/* Secondary paths */}
+        <div style={{display:"flex", gap:10, justifyContent:"center", marginTop:16, flexWrap:"wrap"}}>
+          <button className="btn" onClick={onFast}>
+            <Icon name="play" size={13}/> Try demo
+          </button>
+          <button className="btn" onClick={onGuided}>
+            <Icon name="link" size={13}/> Walk me through
+          </button>
+          <button className="btn ghost" onClick={onResume}>
+            <Icon name="refresh" size={13}/> Resume
+          </button>
+        </div>
+
+        <div style={{fontSize:11.5, color:"var(--ink-4)", marginTop:34}}>
+          {BRANDING.footer}
         </div>
       </div>
-
-      {/* workspace banner */}
-      <div style={{display:"grid", gridTemplateColumns:"1.6fr 1fr", gap:16, marginBottom:20}}>
-        <div className="card" style={{padding:0, overflow:"hidden"}}>
-          <div style={{padding:16, borderBottom:"1px solid var(--line)", display:"flex", justifyContent:"space-between", alignItems:"center"}}>
-            <div>
-              <div style={{fontSize:11.5, color:"var(--ink-3)", textTransform:"uppercase", letterSpacing:".06em"}}>Current workspace</div>
-              <div style={{fontSize:18, fontWeight:600, marginTop:2}}>{dataset.name}</div>
-              <div style={{fontSize:12.5, color:"var(--ink-3)"}}>{dataset.source}</div>
-            </div>
-            <div style={{display:"flex", gap:8}}>
-              <button className="btn sm" onClick={()=>onStart("input")}>Switch dataset</button>
-              <button className="btn sm primary" onClick={()=>onStart("cohort")}>Open workspace</button>
-            </div>
-          </div>
-          <div style={{display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:0}}>
-            {[
-              {l:"Samples", v: dataset.samples.toString()},
-              {l:"Clinotypes", v: dataset.clinotypes.toString()},
-              {l:"Embedding", v:"UMAP · 2D"},
-              {l:"Updated", v: dataset.updated},
-            ].map((s,i)=>(
-              <div key={i} style={{padding:"14px 16px", borderRight: i<3?"1px solid var(--line)":"none"}}>
-                <div style={{fontSize:11, color:"var(--ink-3)", textTransform:"uppercase", letterSpacing:".06em"}}>{s.l}</div>
-                <div style={{fontSize:17, fontWeight:600, marginTop:3, fontFamily: i===3?"inherit":"'Geist Mono', ui-monospace, monospace"}}>{s.v}</div>
-              </div>
-            ))}
-          </div>
-          <div style={{padding:"12px 16px", background:"var(--surface-2)", borderTop:"1px solid var(--line)", display:"flex", alignItems:"center", gap:10, fontSize:12.5, color:"var(--ink-2)"}}>
-            <Icon name="plug" size={13}/> Connected MCP sources:
-            {mcpCatalog.filter(m=>m.connected).map(m=>(
-              <span key={m.id} className="chip" style={{fontSize:11}}>{m.name}</span>
-            ))}
-            <button className="btn sm ghost" style={{marginLeft:"auto"}}><Icon name="plus" size={12}/> Add</button>
-          </div>
-        </div>
-
-        <div className="ai-border" style={{borderRadius:12, background:"linear-gradient(180deg,var(--surface),var(--amber-grad))", padding:16}}>
-          <div style={{display:"flex", alignItems:"center", gap:8, marginBottom:6}}>
-            <div style={{width:24, height:24, borderRadius:7, background:"var(--ink-solid)", color:"var(--ink-solid-fg)", display:"grid", placeItems:"center"}}>
-              <Icon name="sparkle" size={13}/>
-            </div>
-            <div style={{fontSize:13, fontWeight:600}}>Ask Copilot to run it</div>
-          </div>
-          <div style={{fontSize:12.5, color:"var(--ink-2)", lineHeight:1.5, marginBottom:10}}>
-            Give a goal in plain English. The agent plans the steps, calls SEAS tools, pauses for your review, and drafts the methods when it's done.
-          </div>
-          {[
-            "Find a 16-patient neighborhood around TCGA-02-0001-01 and run the full pipeline",
-            "Compare Mesenchymal vs. Classical subtypes for survival",
-            "Pull the latest radiomics from REDCap and re-embed",
-          ].map((p,i)=>(
-            <button key={i} onClick={onStart} style={{display:"block", width:"100%", textAlign:"left", background:"var(--surface)", border:"1px solid var(--line)", borderRadius:8, padding:"8px 10px", fontSize:12.5, color:"var(--ink)", marginBottom:6, cursor:"pointer"}}>
-              <Icon name="arrowR" size={12} style={{marginRight:6, color:"#b8601a"}}/> {p}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* recent analyses */}
-      <div className="card" style={{marginBottom:20}}>
-        <div className="card-head">
-          <div>
-            <div className="card-title">Recent analyses</div>
-            <div className="card-sub">Cohorts you've run in the last 30 days</div>
-          </div>
-          <button className="btn sm"><Icon name="plus" size={13}/> New analysis</button>
-        </div>
-        <table className="data">
-          <thead><tr><th>Name</th><th>Pivot / size</th><th>Top enrichment</th><th>Survival</th><th>Run</th><th>Status</th><th></th></tr></thead>
-          <tbody>
-            {[
-              {n:"GBM · high longest_dimension", p:"TCGA-02-0001-01 · 16", e:"Cluster 1 · q=4.6e-20", s:"HR 1.34", r:"Apr 19 · 10:25", st:"draft"},
-              {n:"Mesenchymal vs Classical", p:"lasso · 64 / 92", e:"CD68 high · q=3.1e-11", s:"p=0.004", r:"Apr 18", st:"published"},
-              {n:"Radiomic outliers", p:"threshold · 42", e:"necrosis_vol · q=2.2e-07", s:"—", r:"Apr 15", st:"draft"},
-              {n:"Elderly TMZ responders", p:"filter · 28", e:"MGMT methylated · q=8e-06", s:"HR 0.71", r:"Apr 11", st:"shared"},
-            ].map((row,i)=>(
-              <tr key={i}>
-                <td><strong>{row.n}</strong></td>
-                <td className="num">{row.p}</td>
-                <td className="num">{row.e}</td>
-                <td className="num">{row.s}</td>
-                <td>{row.r}</td>
-                <td>
-                  <span className={"chip "+(row.st==="published"?"ok":row.st==="shared"?"info":"warn")}>
-                    <span className="dot"/> {row.st}
-                  </span>
-                </td>
-                <td style={{textAlign:"right"}}><button className="btn sm ghost"><Icon name="arrowR" size={13}/></button></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      {/* citation */}
-      <div className="card" style={{marginBottom:14, padding:"14px 18px"}}>
-        <div style={{fontSize:11, color:"var(--ink-3)", textTransform:"uppercase", letterSpacing:".08em", marginBottom:6}}>Cite SEAS</div>
-        <div style={{fontSize:13, lineHeight:1.55, color:"var(--ink-2)"}}>
-          Nguyen TM, Bharti S, Yue Z, Willey CD and Chen JY (2021) <em>Statistical Enrichment Analysis of Samples: A General-Purpose Tool to Annotate Metadata Neighborhoods of Biological Samples.</em> Front. Big Data 4:725276. <span className="mono">doi: 10.3389/fdata.2021.725276</span>
-        </div>
-        <div style={{marginTop:8, display:"flex", gap:8, alignItems:"center", flexWrap:"wrap"}}>
-          <a href="https://www.frontiersin.org/journals/big-data/articles/10.3389/fdata.2021.725276/full" target="_blank" rel="noreferrer" className="btn sm"><Icon name="link" size={12}/> Journal article</a>
-          <a href="https://doi.org/10.3389/fdata.2021.725276" target="_blank" rel="noreferrer" className="btn sm"><Icon name="doc" size={12}/> DOI</a>
-          <button
-            className="btn sm"
-            onClick={()=>{
-              navigator.clipboard?.writeText("Nguyen TM, Bharti S, Yue Z, Willey CD and Chen JY (2021) Statistical Enrichment Analysis of Samples: A General-Purpose Tool to Annotate Metadata Neighborhoods of Biological Samples. Front. Big Data 4:725276. doi: 10.3389/fdata.2021.725276");
-            }}
-          ><Icon name="copy" size={12}/> Copy citation</button>
-        </div>
-      </div>
-
-      {/* footer */}
-      <div style={{fontSize:11.5, color:"var(--ink-4)", textAlign:"center"}}>{BRANDING.footer}</div>
     </div>
   );
 };

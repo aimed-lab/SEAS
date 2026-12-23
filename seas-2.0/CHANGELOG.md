@@ -6,6 +6,17 @@ All notable changes to SEAS 2.0 are recorded here. Dates are in `YYYY-MM-DD`.
 
 The current version is also displayed in the in-app **About → Release notes** section; keep that `RELEASES` array in `src/app.jsx` in sync with the entries below.
 
+## [2.0.19] — 2026-12-23
+
+### Changed
+- **Landing redesign**: the Overview screen is now a minimalist dropzone with two explicit paths — **Try demo** / **Walk me through** — plus a Resume link. The old workspace banner, recent-analyses table, and inline citation block are gone (citation lives on the About screen).
+- **Slimmer `PageHeader`**: workflow screens now use a one-line header (pill step indicator + title + Next button) instead of the old two-line title/subtitle block. Existing `subtitle` props are ignored.
+- **Minimal footer `StatusBar`**: just dataset name and version; dropped the per-screen label, ready chip, and MCP count.
+- **Sidebar**: collapsed by default; preference persisted in `localStorage` under `seas-collapsed`.
+
+### Added
+- **Floating Help FAB** (`?`) in the bottom-right, always present. Opens a small per-screen panel with 2–3 bullets and an **Ask Copilot** button; content lives in `helpContent` keyed by screen id.
+
 ## [2.0.18] — 2026-12-23
 
 ### Changed

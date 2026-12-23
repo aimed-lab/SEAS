@@ -45,6 +45,12 @@ const BRANDING = ({
 // with each user-visible release; MINOR for feature-complete milestones;
 // MAJOR for breaking changes. "beta.N" suffixes are no longer used.
 const RELEASES = [
+  { v: "2.0.19", d: "2026-12-23", notes: [
+    "Redesigned landing: dropzone-first, two clear paths (fast run / guided walkthrough).",
+    "Floating help (?) FAB with per-screen bullets and one-click Copilot.",
+    "Slimmer PageHeader (pill step indicator + Next) and minimal footer status bar.",
+    "Sidebar collapsed by default; preference persisted.",
+  ]},
   { v: "2.0.18", d: "2026-12-23", notes: [
     "Typography refresh: Geist + Geist Mono replace Inter + JetBrains Mono.",
     "Drop Instrument Serif; hero and report titles use Geist at tight tracking.",
@@ -305,29 +311,128 @@ const Topbar = ({ onToggleChat, chatOpen, screen, theme, onToggleTheme, onOpenMe
   );
 };
 
-// Footer status bar
-const StatusBar = ({ runningAgent, screen, dataset, onToggleChat }) => (
+// Footer status bar — minimal
+const StatusBar = ({ runningAgent, dataset }) => (
   <footer style={{
     position:"sticky", bottom:0, zIndex:20,
     borderTop:"1px solid var(--line)", background:"var(--surface)",
-    padding:"6px 16px", display:"flex", alignItems:"center", gap:14, fontSize:11.5, color:"var(--ink-3)"
+    padding:"5px 16px", display:"flex", alignItems:"center", gap:12, fontSize:11, color:"var(--ink-4)"
   }}>
-    <span><Icon name="check" size={11} style={{color:"#2f6b3a"}}/> Ready</span>
-    <span className="mono">{dataset.name} · {dataset.samples} samples</span>
-    <span>·</span>
-    <span>Screen: <span style={{color:"var(--ink)"}}>{screen}</span></span>
-    <span>·</span>
-    <span><Icon name="plug" size={11}/> {mcpCatalog.filter(m=>m.connected).length} MCP sources</span>
+    <span className="mono">{dataset.name}</span>
     {runningAgent && (
       <span className="chip warn" style={{padding:"1px 8px"}}>
-        <span className="dot thinking-dot"/> agent running
+        <span className="dot thinking-dot"/> running
       </span>
     )}
     <div style={{flex:1}}/>
-    <span className="mono">build 2.0.0-beta.14</span>
-    <button className="btn sm ghost" onClick={onToggleChat}><Icon name="sparkle" size={12}/> ⌘J</button>
+    <span className="mono">v{CURRENT_VERSION}</span>
   </footer>
 );
+
+// ---------- Context-sensitive help ----------
+const helpContent = {
+  overview: {
+    title: "SEAS in one line",
+    bullets: [
+      "Pick a cohort of samples; see which clinotypes are enriched.",
+      "Drop a file to start, try the demo, or take the guided walkthrough.",
+    ],
+  },
+  input: {
+    title: "Data input",
+    bullets: [
+      "Clinotype table (CSV/TSV, first column = sample ID).",
+      "Embedding is optional — we'll compute UMAP if missing.",
+    ],
+  },
+  relations: {
+    title: "Clinotype relations",
+    bullets: [
+      "Exploratory QC before you pick a cohort.",
+      "Bars for discrete pairs, scatter + fit for continuous.",
+    ],
+  },
+  cohort: {
+    title: "Cohort selection",
+    bullets: [
+      "Box-select, k-NN around a pivot, or paste a sample-ID list.",
+      "This defines the foreground vs. background for all tests.",
+    ],
+  },
+  discrete: {
+    title: "Discrete enrichment",
+    bullets: [
+      "Fisher's exact / hypergeometric per feature.",
+      "Volcano: log2 fold change vs. –log10 BH-adjusted q.",
+    ],
+  },
+  continuous: {
+    title: "Continuous enrichment",
+    bullets: [
+      "KS and Wilcoxon per numeric clinotype.",
+      "KDE + box plots show cohort vs. background.",
+    ],
+  },
+  survival: {
+    title: "Survival",
+    bullets: [
+      "Kaplan–Meier cohort vs. rest, log-rank p.",
+      "Hazard ratio if Cox is fitted.",
+    ],
+  },
+  report: {
+    title: "Final report",
+    bullets: [
+      "Methods + results export (Markdown / PDF).",
+      "Copilot drafts Methods from your run parameters.",
+    ],
+  },
+  faqs:  { title: "FAQ", bullets: ["Concepts, workflow, statistics, limitations."] },
+  about: { title: "About", bullets: ["Publication, methods, releases, resources."] },
+};
+
+const HelpFab = ({ screen, onAskCopilot }) => {
+  const [open, setOpen] = uS2(false);
+  const h = helpContent[screen] || helpContent.overview;
+  return (
+    <>
+      <button
+        aria-label="Help"
+        onClick={()=>setOpen(v=>!v)}
+        style={{
+          position:"fixed", right:18, bottom:94, zIndex:41,
+          width:40, height:40, borderRadius:"50%", border:"1px solid var(--line)",
+          background:"var(--surface)", cursor:"pointer", boxShadow:"var(--shadow-md)",
+          display:"grid", placeItems:"center", color:"var(--ink-2)", fontWeight:600, fontSize:16
+        }}
+      >?</button>
+      {open && (
+        <>
+          <div onClick={()=>setOpen(false)} style={{position:"fixed", inset:0, zIndex:41}}/>
+          <div className="fade-up" style={{
+            position:"fixed", right:18, bottom:140, zIndex:42,
+            width:300, background:"var(--surface)", border:"1px solid var(--line)",
+            borderRadius:12, boxShadow:"var(--shadow-lg)", padding:14,
+          }}>
+            <div style={{fontSize:12, color:"var(--ink-3)", textTransform:"uppercase", letterSpacing:".06em", marginBottom:4}}>Help</div>
+            <div style={{fontSize:14, fontWeight:500, marginBottom:8}}>{h.title}</div>
+            <ul style={{margin:"0 0 10px", padding:0, listStyle:"none", display:"flex", flexDirection:"column", gap:6}}>
+              {h.bullets.map((b,i)=>(
+                <li key={i} style={{fontSize:12.5, lineHeight:1.5, color:"var(--ink-2)", display:"flex", gap:8}}>
+                  <span style={{flexShrink:0, marginTop:7, width:3, height:3, borderRadius:999, background:"var(--ink-3)"}}/>
+                  <span>{b}</span>
+                </li>
+              ))}
+            </ul>
+            <button className="btn sm ai" onClick={()=>{ setOpen(false); onAskCopilot(); }} style={{width:"100%", justifyContent:"center"}}>
+              <Icon name="sparkle" size={12}/> Ask Copilot
+            </button>
+          </div>
+        </>
+      )}
+    </>
+  );
+};
 
 // Help/FAQ screen
 const faqSections = [
@@ -775,7 +880,7 @@ const currentUser = { name: BRANDING.userName, email: BRANDING.userEmail, initia
 const App = () => {
   const [screen, setScreen] = uS2(() => localStorage.getItem("seas-screen") || "overview");
   const [chatOpen, setChatOpen] = uS2(() => localStorage.getItem("seas-chat") === "1");
-  const [collapsed, setCollapsed] = uS2(false);
+  const [collapsed, setCollapsed] = uS2(() => localStorage.getItem("seas-collapsed") !== "0");
   const [pivotId, setPivotId] = uS2("TCGA-02-0001-01");
   const [runningAgent, setRunningAgent] = uS2(false);
   const [agentStep, setAgentStep] = uS2(0);
@@ -803,6 +908,7 @@ const App = () => {
 
   uE2(() => { localStorage.setItem("seas-screen", screen); }, [screen]);
   uE2(() => { localStorage.setItem("seas-chat", chatOpen ? "1" : "0"); }, [chatOpen]);
+  uE2(() => { localStorage.setItem("seas-collapsed", collapsed ? "1" : "0"); }, [collapsed]);
 
   // keyboard
   uE2(() => {
@@ -870,7 +976,13 @@ const App = () => {
           user={currentUser}
         />
         <main style={{flex:1, minWidth:0}}>
-          {screen === "overview" && <OverviewScreen dataset={sampleDataset} onStart={(to)=>setScreen(typeof to==="string"?to:"cohort")} onResume={()=>setScreen("cohort")}/>}
+          {screen === "overview" && <OverviewScreen
+            dataset={sampleDataset}
+            onFast={()=>setScreen("cohort")}
+            onGuided={()=>setScreen("input")}
+            onResume={()=>setScreen("cohort")}
+            onStart={(to)=>setScreen(typeof to==="string"?to:"cohort")}
+          />}
           {screen === "input" && <DataInputScreen dataset={sampleDataset} onBack={goPrev} onProceed={goNext}/>}
           {screen === "relations" && <RelationsScreen onBack={goPrev} onProceed={goNext}/>}
           {screen === "cohort" && <CohortScreen onBack={goPrev} onProceed={goNext} pivotId={pivotId} cohortIds={cohortIds} onPivot={setPivotId}/>}
@@ -881,7 +993,7 @@ const App = () => {
           {screen === "faqs" && <FAQScreen onBack={()=>setScreen("overview")}/>}
           {screen === "about" && <AboutScreen onBack={()=>setScreen("overview")}/>}
         </main>
-        <StatusBar runningAgent={runningAgent} screen={screen} dataset={sampleDataset} onToggleChat={()=>setChatOpen(v=>!v)}/>
+        <StatusBar runningAgent={runningAgent} dataset={sampleDataset}/>
       </div>
 
       {/* Floating Copilot button */}
@@ -898,6 +1010,9 @@ const App = () => {
           <span className="kbd">⌘J</span>
         </button>
       )}
+
+      {/* Floating Help button — always present */}
+      <HelpFab screen={screen} onAskCopilot={()=>setChatOpen(true)}/>
 
       <ChatPanel
         open={chatOpen}
